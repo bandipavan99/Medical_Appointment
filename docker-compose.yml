@@ -1,0 +1,36 @@
+version: '3.8'
+services:
+  mysql:
+    image: mysql:8.1
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+      MYSQL_DATABASE: wellflowsyncdb
+    ports:
+      - 3306:3306
+    volumes:
+      - dbdata:/var/lib/mysql
+
+  backend:
+    build:
+      context: ./MEDICAL_APPOINTMENT_SYSTEM_BACKEND
+      dockerfile: Dockerfile
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/wellflowsyncdb
+      SPRING_DATASOURCE_USERNAME: root
+      SPRING_DATASOURCE_PASSWORD: example
+    ports:
+      - 9096:8080
+    depends_on:
+      - mysql
+
+  frontend:
+    build:
+      context: ./MEDICAL_APPOINTMENT_SYSTEM_FRONTEND
+      dockerfile: Dockerfile
+    ports:
+      - 8080:80
+    depends_on:
+      - backend
+
+volumes:
+  dbdata:
